@@ -6,15 +6,21 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  /** Keep app/auth pages (academy login, dashboard, …) out of search. */
+  noindex?: boolean;
 }
 
 const {
   title,
   description = 'Combat Dietitian by Marques Performance Systems — Tactical and performance dietitian with professional UFC experience. Elite nutrition for operators, fighters, and weight-class athletes. Powered by Calsanova, our AI performance optimization platform.',
   ogImage = 'https://combatdietitian.com/og-image.png',
+  noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+// trailingSlash is 'never' (astro.config.mjs): strip any trailing slash so
+// the canonical is identical whichever form was requested or prerendered.
+const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonicalURL = new URL(canonicalPath, Astro.site).href;
 ---
 
 <!doctype html>
@@ -31,6 +37,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalURL} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
